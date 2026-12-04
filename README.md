@@ -1,75 +1,49 @@
-<p><img src="docs/assets/factory-logo.png" width="64" height="64" alt=""></p>
+<p align="center"><img src="docs/assets/factory-logo.png" width="52" height="52" alt=""></p>
 
-# Software Factory
+<h1 align="center">Software Factory</h1>
 
-**Turn your backlog into reviewed pull requests while you work on something else.**
+<p align="center">
+  <strong>Get tested, reviewed pull requests from Codex and Claude Code.</strong><br>
+  Queue a task, inspect the proof, and approve the exact commit that ships.
+</p>
 
-Software Factory gives solo builders and small teams a review queue for Codex and Claude Code. Hand off a task and get back a GitHub PR, a fresh review, and screenshots or test results. The runner merges the exact revision you approved once GitHub CI passes.
+<p align="center">
+  <a href="#set-up-with-your-agent">Set up with your agent</a> · <a href="docs/architecture.md">Architecture</a>
+</p>
 
-**Keep quota for your own sessions.** Factory routes work using available subscription capacity. Optional Jev triage asks for missing decisions, recommends a model class, and defers heavy jobs until there’s room. [Triage settings](docs/architecture.md#task-triage-and-subscription-capacity)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/control-room-still.webp">
+    <source media="(min-width: 760px)" srcset="docs/assets/control-room-loop.gif">
+    <img src="docs/assets/control-room-loop-mobile.gif" alt="Real Control Room recording showing before-and-after proof and the approval action">
+  </picture>
+</p>
 
-[Install with your agent](#install-with-your-agent) · [How it works](#how-it-works) · [Security](SECURITY.md)
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/michaelimas1/software-factory-oss@main/docs/assets/control-room-walkthrough.mp4">Watch fullscreen</a></p>
 
-## Before you install
+**Save quota for your own work.** Optional triage estimates effort, recommends a model class, and can wait for more capacity. [Triage settings](docs/architecture.md#task-triage-and-subscription-capacity)
 
-| | |
-| --- | --- |
-| **What you need** | One GitHub repo with PR checks and squash merges, one Codex or Claude Code sign-in, and T3 on a Mac or a Linux server with systemd. [Full prerequisites](docs/setup.md#prerequisites) |
-| **Cost** | Factory is MIT-licensed and free to run. Agent usage counts toward your plan or API bill. A rented host and optional cloud services have their own costs. |
-| **Trust** | One trusted operator per install. Agents and project checks run with the runner account’s access. The standard Control Room stores task history and proof in SQLite. Task context goes to the selected provider and code goes to GitHub. [Trust boundary](SECURITY.md#trust-boundary) |
+- **Needs** · Your Mac or a Linux server over SSH, T3, an agent sign-in, and a GitHub repo with CI and squash merges.
+- **Cost** · Factory is free and MIT-licensed. Agent usage, hosting, and optional triage have separate costs.
+- **Control** · One trusted operator. Agents use the runner’s access. [Security](SECURITY.md)
 
-## Demo
+## Set up with your agent
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/control-room.png">
-  <source media="(min-width: 760px)" srcset="docs/assets/control-room-demo-desktop.gif">
-  <img src="docs/assets/control-room-demo-mobile.gif" alt="Control Room walkthrough showing a task queued, reviewed with proof, approved, and merged">
-</picture>
+> Set up Software Factory for `OWNER/REPO` on my Mac or Linux server. Follow `docs/setup.md`. Pause for my sign-in, then queue one task for me to review.
 
-*Sample project shown. Build and CI waits are shortened.* [Fullscreen video (1080p)](https://cdn.jsdelivr.net/gh/michaelimas1/software-factory-oss@v0.1.0/docs/assets/control-room-demo.mp4)
+[Setup guide](docs/setup.md) · [ChatGPT and hosted setup](docs/architecture.md#hosted-control-room)
 
-## Install with your agent
+### Supported agents
 
-Open this repo in your coding agent and paste this prompt.
-
-> Set up Software Factory for `OWNER/REPO`. Follow `docs/setup.md`. Use my Mac or my existing Linux SSH host, whichever I specify. Detect the repo’s required CI checks and use the coding agent account I choose. Let me handle sign-in. Verify the Control Room and queue a small test task for my review.
-
-[Agent setup guide](docs/setup.md) · [Optional hosted Control Room and ChatGPT setup](docs/architecture.md#hosted-control-room)
+| Codex | Claude Code | Cursor |
+| :---: | :---: | :---: |
+| Supported | Supported | Coming soon |
 
 ## How it works
 
 ```mermaid
----
-config:
-  sequence:
-    mirrorActors: false
----
-sequenceDiagram
-    actor H as You
-    participant C as Control Room
-    participant R as Runner + T3
-    participant G as GitHub
-    H->>C: Queue a task
-    C->>R: Deliver saved request
-    Note over R: Mac or Linux. Separate Git worktree per task.
-    R->>R: Route, build, test, review in a fresh session
-    opt Needs a decision
-        R-->>C: Ask a question
-        H->>C: Reply
-        C->>R: Resume with your answer
-    end
-    R->>G: Open PR for reviewed commit
-    R-->>C: Show proof and reviewed revision
-    alt Request changes
-        H->>C: Send feedback
-        C->>R: Start a new round
-    else Approve
-        H->>C: Approve this revision
-        C->>R: Record decision
-        R->>G: Verify CI and merge the approved commit
-        G-->>R: Confirm merge
-        R-->>C: Mark done
-    end
+flowchart LR
+    A["You<br/>Queue"] --> B["Factory + T3<br/>Build, test, review"]
+    B --> C["You<br/>Approve"]
+    C --> D["GitHub<br/>Merge after CI"]
 ```
-
-[Architecture and operations](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
