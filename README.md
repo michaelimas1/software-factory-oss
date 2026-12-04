@@ -26,7 +26,7 @@ Software Factory gives solo builders and small teams a review queue for Codex an
   <img src="docs/assets/control-room-demo-mobile.gif" alt="Control Room walkthrough showing a task queued, reviewed with proof, approved, and merged">
 </picture>
 
-*Sample project shown. Build and CI waits are shortened.* [Fullscreen video (1080p)](docs/assets/control-room-demo.mp4)
+*Sample project shown. Build and CI waits are shortened.* [Fullscreen video (1080p)](https://cdn.jsdelivr.net/gh/michaelimas1/software-factory-oss@v0.1.0/docs/assets/control-room-demo.mp4)
 
 ## Install with your agent
 
