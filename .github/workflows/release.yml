@@ -1,0 +1,56 @@
+name: Production release
+on:
+  workflow_run:
+    workflows: [Factory checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage_only:
+        description: Verify staged builds without assigning production domains
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+       (inputs.stage_only || vars.VERCEL_RELEASE_ENABLED == 'true')) ||
+      (vars.VERCEL_RELEASE_ENABLED == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+      - run: npm install --global vercel@68.2.0
+      - name: Release verified revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          FACTORY_VERCEL_RELEASE_CONFIG: ${{ vars.FACTORY_VERCEL_RELEASE_CONFIG }}
+          STAGE_ONLY: ${{ inputs.stage_only }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo 'Set VERCEL_TOKEN in the production environment'; exit 1; }
+          python3 .github/release-vercel.py

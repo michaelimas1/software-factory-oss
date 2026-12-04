@@ -1,0 +1,8 @@
+node_modules/
+.env*
+.vercel/
+__pycache__/
+.vercel
+!.env.example
+runner/config.json
+.github/vercel-release.json

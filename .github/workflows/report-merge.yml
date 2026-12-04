@@ -1,0 +1,19 @@
+name: Report factory merge
+on:
+  pull_request:
+    types: [closed]
+permissions: {}
+jobs:
+  report:
+    if: github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'factory/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record merge date
+        env:
+          ENDPOINT: ${{ vars.FACTORY_MERGE_URL }}
+          TOKEN: ${{ secrets.FACTORY_MERGE_REPORT_TOKEN }}
+        run: |
+          if [ -z "$ENDPOINT" ]; then exit 0; fi
+          test -n "$TOKEN" || { echo 'Set FACTORY_MERGE_REPORT_TOKEN for merge reporting'; exit 1; }
+          jq '{url:.pull_request.html_url,merged:.pull_request.merged_at}' "$GITHUB_EVENT_PATH" |
+            curl --fail --retry 3 -X POST "$ENDPOINT" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary @-

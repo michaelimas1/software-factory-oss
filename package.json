@@ -1,0 +1,26 @@
+{
+  "name": "software-factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node local.mjs",
+    "test": "node --test lib/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.0",
+    "jose": "^6.2.19",
+    "zod": "^4.6.7"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "branch": "main",
+  "checks": "check.yml",
+  "team": "team_example",
+  "targets": [
+    {
+      "host": "factory.example.com",
+      "project": "prj_example",
+      "path": "/manifest.webmanifest",
+      "marker": "Factory",
+      "paths": [
+        "api/",
+        "lib/",
+        "public/",
+        "package.json",
+        "package-lock.json",
+        "vercel.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "team": "",
+  "approver": "example-operator",
+  "approvalLabel": "example-approval-label",
+  "projects": {
+    "example": {
+      "name": "Example",
+      "type": "Project",
+      "repo": "your-org/your-repo",
+      "branch": "main",
+      "check": ["git", "diff", "--check", "HEAD"],
+      "requiredChecks": ["test"],
+      "retryVitestWorkerStart": false
+    }
+  },
+  "providers": {
+    "codex": "gpt-6.1-sol",
+    "claudeAgent": "claude-sonnet-5-5"
+  },
+  "skills": [],
+  "triageMode": "off",
+  "interactiveReservePercent": 15,
+  "readClaudeUsage": false
+}
